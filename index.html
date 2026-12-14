@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071b18"><title>JIMI — Personal Assistant</title>
+<style>
+:root{color-scheme:dark;--bg:#071b18;--panel:#102a25;--line:#23463d;--mint:#76e0b2;--muted:#a9c4ba}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#12372d,var(--bg) 58%);color:#f4fff9;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;min-height:100vh}
+main{max-width:680px;margin:auto;padding:24px 16px 40px}.top{display:flex;align-items:center;gap:13px;margin:12px 0 28px}.logo{width:52px;height:52px;border-radius:17px;background:linear-gradient(145deg,#9af2c7,#237a5b);display:grid;place-items:center;color:#06251a;font-weight:900;font-size:25px;box-shadow:0 8px 28px #0006}.brand{font-size:23px;font-weight:800;letter-spacing:2px}.sub{font-size:12px;color:var(--muted)}.hero{padding:24px;border:1px solid var(--line);border-radius:24px;background:#102a25d9;box-shadow:0 18px 50px #0004}.status{display:inline-flex;gap:8px;align-items:center;color:var(--mint);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}h1{font-size:27px;margin:14px 0 6px}.hint{color:var(--muted);line-height:1.6;font-size:14px}.chat{margin-top:18px;display:grid;gap:10px}.bubble{padding:13px 15px;border-radius:16px;line-height:1.55;font-size:14px;max-width:92%}.bot{background:#183a31;border:1px solid #2b5949}.user{justify-self:end;background:#d8ffea;color:#0b2a1e}.composer{display:flex;gap:8px;margin-top:18px}.composer input{min-width:0;flex:1;background:#071b18;border:1px solid var(--line);border-radius:14px;padding:14px;color:white;font-size:15px;outline:none}.btn{border:0;border-radius:14px;padding:0 16px;background:var(--mint);color:#06251a;font-weight:800;font-size:14px}.mic{background:#23463d;color:#fff;padding:0 14px}.notice{margin-top:16px;padding:13px;border:1px solid #715b2b;background:#342b17;border-radius:14px;color:#ffe5a4;font-size:12px;line-height:1.5}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#183a31;color:#eafff4}.footer{text-align:center;color:#79968a;font-size:11px;margin-top:24px}
+</style></head>
+<body><main>
+<header class="top"><div class="logo">J</div><div><div class="brand">JIMI</div><div class="sub">তোমার ব্যক্তিগত সহকারী</div></div></header>
+<section class="hero">
+<div class="status"><span class="dot"></span> প্রস্তুত • বাংলা সহায়তা</div>
+<h1>কী করতে পারি?</h1><div class="hint">লিখে বলো অথবা মাইক্রোফোন চাপ দিয়ে কথা বলো। গুরুত্বপূর্ণ কোনো কাজ করার আগে JIMI অনুমতি চাইবে।</div>
+<div class="chat" id="chat"><div class="bubble bot">হ্যালো! আমি JIMI। এখনো প্রাথমিক সংস্করণে আছি। তোমার কথা লিখে বা বলে পরীক্ষা করতে পারো।</div></div>
+<div class="composer"><input id="message" placeholder="এখানে লিখো…" autocomplete="off"><button class="btn mic" id="mic" aria-label="কথা বলুন">🎙</button><button class="btn" id="send">পাঠাও</button></div>
+<div class="notice">🔒 নিরাপত্তা: মেসেজ পাঠানো, ছবি শেয়ার, কল বা পেমেন্টের মতো সংবেদনশীল কাজের আগে প্রতিবার তোমার স্পষ্ট অনুমতি লাগবে। এই ডেমো এখনো এসব কাজ বাস্তবে সম্পন্ন করে না।</div>
+<div class="actions"><button id="clear">চ্যাট পরিষ্কার</button><button id="help">কীভাবে ব্যবহার করব?</button></div>
+</section><div class="footer">JIMI • প্রাথমিক পরীক্ষামূলক সংস্করণ</div>
+</main>
+<script>
+const input=document.getElementById('message'),chat=document.getElementById('chat');
+function bubble(text,who){const d=document.createElement('div');d.className='bubble '+who;d.textContent=text;chat.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function reply(t){const s=t.toLowerCase();if(/হ্যালো|hello|হাই|hi/.test(s))return 'হ্যালো! বলো, কী সাহায্য লাগবে?';if(/তোমার নাম|নাম কি/.test(s))return 'আমার নাম JIMI।';if(/কি করতে পারো|কী করতে পারো|help/.test(s))return 'আমি বাংলা লেখা ও কথার মাধ্যমে সাহায্য করতে পারি। এই সংস্করণে বাইরের অ্যাকাউন্টে কাজ করা বা ফোনের ফাইল/মেসেজ নিয়ন্ত্রণ এখনো চালু হয়নি।';if(/বন্ধ|stop/.test(s))return 'ঠিক আছে। আমি এখানেই থামছি।';return 'তোমার কথা পেয়েছি। এই প্রাথমিক সংস্করণে এখনো AI সার্ভিস যুক্ত হয়নি, তাই জটিল অনুরোধের উত্তর দিতে পারছি না। পরের সংস্করণে AI সংযোগ যোগ করতে হবে।';}
+function send(){const t=input.value.trim();if(!t)return;bubble(t,'user');input.value='';setTimeout(()=>bubble(reply(t),'bot'),250);}
+document.getElementById('send').onclick=send;input.addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+document.getElementById('clear').onclick=()=>{chat.innerHTML='';bubble('চ্যাট পরিষ্কার হয়েছে। আবার বলো।','bot');};
+document.getElementById('help').onclick=()=>bubble('নিচের ঘরে লিখে পাঠাও। মাইক্রোফোনে চাপ দিলে ব্রাউজার অনুমতি চাইতে পারে। এটি এখন পরীক্ষামূলক সংস্করণ।','bot');
+document.getElementById('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){bubble('এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়। Chrome-এ চেষ্টা করো।','bot');return;}const r=new SR();r.lang='bn-BD';r.onresult=e=>{input.value=e.results[0][0].transcript;};r.onerror=()=>bubble('কথা শোনা যায়নি। মাইক্রোফোন অনুমতি ও ইন্টারনেট পরীক্ষা করো।','bot');r.start();};
+</script></body></html>
