@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
+import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -16,11 +17,19 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private static final int VOICE_REQUEST = 701;
     private WebView webView;
+    private TextToSpeech textToSpeech;
+    private boolean bengaliTtsReady = false;
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(android.graphics.Color.rgb(7,27,24));
         getWindow().setNavigationBarColor(android.graphics.Color.rgb(7,27,24));
+        textToSpeech = new TextToSpeech(this, status -> {
+            if (status == TextToSpeech.SUCCESS) {
+                int result = textToSpeech.setLanguage(new Locale("bn", "BD"));
+                bengaliTtsReady = result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED;
+            }
+        });
         webView = new WebView(this);
         webView.setBackgroundColor(android.graphics.Color.rgb(7,27,24));
         webView.getSettings().setJavaScriptEnabled(true);
@@ -33,6 +42,18 @@ public class MainActivity extends Activity {
     }
 
     private class JimiBridge {
+        @JavascriptInterface
+        public void speakText(String text) {
+            runOnUiThread(() -> {
+                if (text == null || text.trim().isEmpty()) return;
+                if (textToSpeech != null && bengaliTtsReady) {
+                    textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null, "JIMI_REPLY");
+                } else {
+                    Toast.makeText(MainActivity.this, "বাংলা ভয়েস চালু নেই। ফোনের Text-to-Speech সেটিংসে বাংলা ভয়েস ইনস্টল করুন।", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
         @JavascriptInterface
         public void startVoiceInput() {
             runOnUiThread(() -> {
@@ -58,6 +79,12 @@ public class MainActivity extends Activity {
                 webView.evaluateJavascript("document.getElementById('message').value='" + spoken + "';document.getElementById('send').click();", null);
             }
         }
+    }
+
+    @Override protected void onDestroy() {
+        if (textToSpeech != null) { textToSpeech.stop(); textToSpeech.shutdown(); }
+        if (webView != null) webView.destroy();
+        super.onDestroy();
     }
 
     @Override public void onBackPressed() {
