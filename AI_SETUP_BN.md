@@ -1,20 +1,30 @@
-# JIMI AI backend (Cloudflare Worker)
+# JIMI AI backend
 
-এই Worker OpenAI API key সার্ভারে গোপন রাখে। কখনো API key HTML/JavaScript বা APK-তে বসাবে না।
+JIMI-এর কথোপকথনের AI চালাতে একটি নিরাপদ server endpoint এবং OpenAI API key প্রয়োজন। API key কখনো HTML/JavaScript বা APK-তে বসাবে না।
 
-## Deploy
+## Vercel দিয়ে deploy (প্রস্তাবিত)
+1. Vercel account-টি JIMI GitHub repository `maruf90hossain-dotcom/Jimi-1`-এর সঙ্গে connect করো।
+2. Vercel-এ **Add New → Project** থেকে এই repository import করে Deploy করো।
+3. Project → Settings → Environment Variables-এ:
+   - Name: `OPENAI_API_KEY`
+   - Value: তোমার OpenAI API key
+   - Environment: Production (চাইলে Preview-ও)
+4. Save করে **Redeploy** করো।
+5. Endpoint হবে: `https://তোমার-project.vercel.app/api/chat`
+
+## Cloudflare Worker দিয়ে deploy (বিকল্প)
 1. Cloudflare account-এ Workers & Pages → Create → Worker তৈরি করো; নাম দাও `jimi-ai`.
 2. Worker editor-এ এই repository-র `worker.js` ফাইলের সম্পূর্ণ কোড paste করে Deploy করো।
 3. Worker → Settings → Variables and Secrets → Add → Secret:
    - Name: `OPENAI_API_KEY`
    - Value: তোমার OpenAI API key
-4. Save and deploy করো। Worker URL হবে `https://jimi-ai.<তোমার-cloudflare-subdomain>.workers.dev`.
+4. Worker URL হবে: `https://jimi-ai.<তোমার-cloudflare-subdomain>.workers.dev`
 
 ## JIMI app-এ URL বসানো
-অ্যাপের Assistant পেজে AI সার্ভার URL ঘরে Worker URL বসিয়ে Save করো। `/chat` যোগ করবে না; অ্যাপ নিজে যোগ করে।
+অ্যাপের Assistant পেজে AI সার্ভার URL ঘরে deploy করা endpoint বসিয়ে Save করো। Vercel হলে সম্পূর্ণ `/api/chat` URL বসাবে; Cloudflare হলে Worker URL বসাবে।
 
-## Notes
-- OpenAI API usage is billed separately from ChatGPT subscription.
-- API key only belongs in the Worker Secret.
-- This backend provides conversational AI only. It does not grant Android access to arbitrary apps. Phone actions require separate native Android features and explicit permission.
-- CORS is open for this minimal personal prototype; protect the endpoint with rate limiting before public distribution.
+## গুরুত্বপূর্ণ
+- OpenAI API ব্যবহার ChatGPT subscription-এর বাইরে আলাদাভাবে বিল হয়।
+- API key শুধু Vercel Environment Variable বা Cloudflare Secret-এ রাখবে; কাউকে chat-এ পাঠাবে না।
+- এই backend কথোপকথনের AI দেয়; নিজে থেকে ফোনের সব app নিয়ন্ত্রণ করে না। কল, SMS, ছবি শেয়ার, পেমেন্ট বা delete-এর মতো কাজের জন্য আলাদা Android feature ও প্রতিবার স্পষ্ট অনুমতি প্রয়োজন।
+- Public release-এর আগে rate limiting/authentication যোগ করা উচিত।
